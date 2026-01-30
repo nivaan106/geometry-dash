@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Geometry Dash</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    canvas {
+      background: #222;
+      border: 3px solid #0ff;
+    }
+
+    #info {
+      position: absolute;
+      top: 10px;
+      text-align: center;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div id="info">Click or press SPACE to jump</div>
+<canvas id="game" width="800" height="300"></canvas>
+
+<script>
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  // Player
+  const player = {
+    x: 80,
+    y: 220,
+    size: 30,
+    velocityY: 0,
+    jumpPower: -12,
+    gravity: 0.6,
+    grounded: false
+  };
+
+  // Game
+  let obstacles = [];
+  let speed = 5;
+  let frame = 0;
+  let gameOver = false;
+
+  function spawnObstacle() {
+    obstacles.push({
+      x: canvas.width,
+      y: 230,
+      width: 30,
+      height: 50
+    });
+  }
+
+  function resetGame() {
+    obstacles = [];
+    player.y = 220;
+    player.velocityY = 0;
+    frame = 0;
+    gameOver = false;
+  }
+
+  function jump() {
+    if (player.grounded && !gameOver) {
+      player.velocityY = player.jumpPower;
+      player.grounded = false;
+    }
+    if (gameOver) resetGame();
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space") jump();
+  });
+
+  document.addEventListener("mousedown", jump);
+
+  function update() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Ground
+    ctx.fillStyle = "#444";
+    ctx.fillRect(0, 260, canvas.width, 40);
+
+    // Player physics
+    player.velocityY += player.gravity;
+    player.y += player.velocityY;
+
+    if (player.y + player.size >= 260) {
+      player.y = 260 - player.size;
+      player.velocityY = 0;
+      player.grounded = true;
+    }
+
+    // Draw player
+    ctx.fillStyle = "#0ff";
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+
+    // Obstacles
+    if (frame % 90 === 0) spawnObstacle();
+
+    ctx.fillStyle = "#f00";
+    obstacles.forEac
